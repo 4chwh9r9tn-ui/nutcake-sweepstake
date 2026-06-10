@@ -24,12 +24,22 @@
   .hub:hover { background: #d9b665; }
   .banner { background: #16263c; border: 1px solid #2f4663; border-radius: 10px; padding: 14px 20px; margin-bottom: 16px; min-height: 54px; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700; min-width: 280px; text-align: center; }
   .banner .placeholder { color: #6f8197; font-weight: 400; font-size: 15px; }
-  .squad { display: none; background: #16263c; border: 1px solid #C9A24B; border-radius: 12px; padding: 20px 24px; max-width: 380px; width: 100%; text-align: center; }
+  .squad { display: none; background: #16263c; border: 1px solid #C9A24B; border-radius: 12px; padding: 20px 24px; max-width: 380px; width: 100%; text-align: center; margin-bottom: 28px; }
   .squad h2 { font-size: 18px; color: #C9A24B; margin-bottom: 14px; }
   .squad .team { display: inline-block; background: #0d1b2a; border: 1px solid #2f4663; border-radius: 8px; padding: 8px 14px; margin: 5px; font-size: 15px; font-weight: 700; }
   .controls { display: flex; gap: 10px; margin-bottom: 16px; }
   button.ghost { background: transparent; color: #9fb0c4; border: 1px solid #2f4663; padding: 11px 18px; font-size: 14px; border-radius: 8px; cursor: pointer; font-family: inherit; }
   button.ghost:hover { border-color: #C9A24B; color: #fff; }
+  .alltable { display: none; width: 100%; max-width: 640px; }
+  .alltable h2 { font-size: 18px; color: #9fb0c4; margin-bottom: 14px; text-align: center; font-weight: 600; }
+  table.results { width: 100%; border-collapse: collapse; background: #16263c; border-radius: 10px; overflow: hidden; }
+  table.results th { background: #C9A24B; color: #0d1b2a; padding: 10px 12px; font-size: 14px; text-align: left; }
+  table.results td { padding: 10px 12px; font-size: 14px; border-top: 1px solid #2f4663; vertical-align: top; }
+  table.results tr.me td { background: #1f3656; }
+  table.results td.player { font-weight: 700; white-space: nowrap; }
+  table.results td.player .dot { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 7px; vertical-align: middle; }
+  table.results td.teams { color: #cdd8e6; line-height: 1.5; }
+  .me-tag { color: #C9A24B; font-size: 11px; font-weight: 700; margin-left: 6px; }
 </style>
 </head>
 <body>
@@ -38,18 +48,18 @@
 
   <div class="name-screen" id="nameScreen">
     <label for="nameSelect">Who are you?</label>
-    <select id="nameSelect"><option value="">— select your name —</option></select>
+    <select id="nameSelect"><option value="">&mdash; select your name &mdash;</option></select>
     <button class="action" id="startBtn" disabled>Start spinning</button>
   </div>
 
   <div class="stage" id="stage">
     <div class="greeting">Good luck, <b id="playerName"></b>! You have <span id="teamCount"></span> teams to draw.</div>
     <div class="wheel-wrap">
-      <canvas id="wheelCanvas" width="420" height="420"></canvas>
+      <canvas id="wheelCanvas" width="560" height="560"></canvas>
       <div class="pointer"></div>
       <div class="hub" id="hub">SPIN</div>
     </div>
-    <div class="banner" id="banner"><span class="placeholder">Press SPIN to draw your first team…</span></div>
+    <div class="banner" id="banner"><span class="placeholder">Press SPIN to draw your first team&hellip;</span></div>
     <div class="controls">
       <button class="action" id="spinBtn" style="width:auto;">Spin</button>
       <button class="ghost" id="backBtn">Change name</button>
@@ -58,19 +68,24 @@
       <h2>&#127881; Your squad</h2>
       <div id="squadTeams"></div>
     </div>
+    <div class="alltable" id="allTable">
+      <h2>Everyone&rsquo;s teams</h2>
+      <table class="results"><thead><tr><th>Player</th><th>Teams</th></tr></thead><tbody id="tableBody"></tbody></table>
+    </div>
   </div>
 
 <script>
 const ALLOC = {"Ed": ["Brazil", "Cameroon", "Egypt", "Panama"], "Mitch": ["Belgium", "Croatia", "Paraguay", "Ukraine"], "Tim": ["Italy", "Morocco", "Saudi Arabia", "Turkey"], "Will": ["Nigeria", "Portugal", "Spain", "USA"], "Adnan": ["Colombia", "Ecuador", "Peru", "South Africa", "Switzerland"], "Aidan": ["Algeria", "Canada", "Ghana", "Uruguay"], "Rishi": ["Germany", "Mexico", "Qatar", "South Korea"], "Luciano": ["Argentina", "Jamaica", "Netherlands", "Serbia", "Sweden"], "Polly": ["Australia", "Austria", "Denmark", "Norway", "Poland"], "Jemima": ["Costa Rica", "England", "Japan", "Senegal", "Tunisia"], "Dylan": ["France", "Iran", "Ivory Coast", "New Zealand"]};
 const ALL_TEAMS = ['Argentina','France','Spain','England','Brazil','Portugal','Netherlands','Germany','Belgium','Italy','Croatia','Uruguay','Colombia','Morocco','Japan','USA','Mexico','Canada','Senegal','Switzerland','Denmark','Austria','Ecuador','South Korea','Australia','Serbia','Poland','Ukraine','Nigeria','Egypt','Ghana','Ivory Coast','Cameroon','Tunisia','Algeria','Iran','Saudi Arabia','Qatar','Costa Rica','Panama','Jamaica','Paraguay','Peru','Norway','Sweden','Turkey','New Zealand','South Africa'];
 const COLORS = ['#C9A24B','#1D9E75','#D85A30','#378ADD','#D4537E','#7F77DD','#639922','#BA7517','#E24B4A','#0F6E56','#993C1D'];
+const PLAYER_ORDER = Object.keys(ALLOC);
 
 const sel = document.getElementById('nameSelect');
-Object.keys(ALLOC).forEach(p => { const o = document.createElement('option'); o.value = p; o.textContent = p; sel.appendChild(o); });
+PLAYER_ORDER.forEach(p => { const o = document.createElement('option'); o.value = p; o.textContent = p; sel.appendChild(o); });
 
 const canvas = document.getElementById('wheelCanvas');
 const ctx = canvas.getContext('2d');
-const cx = 210, cy = 210, R = 200;
+const cx = 280, cy = 280, R = 270;
 
 let player = '', myTeams = [], wheelTeams = [], drawn = [], rotation = 0, spinning = false;
 
@@ -87,35 +102,33 @@ function startGame(){
   myTeams = ALLOC[player].slice();
   drawn = [];
   rotation = 0;
-  // wheel shows the player's teams plus decoy teams for drama (cap ~14 segments)
-  const decoys = shuffle(ALL_TEAMS.filter(t => !myTeams.includes(t))).slice(0, Math.max(0, 12 - myTeams.length));
-  wheelTeams = shuffle(myTeams.concat(decoys));
+  wheelTeams = shuffle(ALL_TEAMS.slice());
   document.getElementById('playerName').textContent = player;
   document.getElementById('teamCount').textContent = myTeams.length;
   document.getElementById('nameScreen').style.display = 'none';
   document.getElementById('stage').style.display = 'flex';
   document.getElementById('squad').style.display = 'none';
+  document.getElementById('allTable').style.display = 'none';
   document.getElementById('squadTeams').innerHTML = '';
-  document.getElementById('banner').innerHTML = '<span class="placeholder">Press SPIN to draw your first team…</span>';
+  document.getElementById('banner').innerHTML = '<span class="placeholder">Press SPIN to draw your first team&hellip;</span>';
   document.getElementById('spinBtn').disabled = false;
+  document.getElementById('spinBtn').textContent = 'Spin';
   drawWheel();
 }
 
 function drawWheel(){
-  ctx.clearRect(0,0,420,420);
+  ctx.clearRect(0,0,560,560);
   const n = wheelTeams.length;
-  if(n===0){ ctx.beginPath(); ctx.arc(cx,cy,R,0,Math.PI*2); ctx.fillStyle='#16263c'; ctx.fill();
-    ctx.fillStyle='#C9A24B'; ctx.font='bold 20px Arial'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('All done!', cx, cy); return; }
   const seg = (Math.PI*2)/n;
   for(let i=0;i<n;i++){
     const start = rotation + i*seg, end = start+seg;
     ctx.beginPath(); ctx.moveTo(cx,cy); ctx.arc(cx,cy,R,start,end); ctx.closePath();
     ctx.fillStyle = COLORS[i % COLORS.length]; ctx.fill();
-    ctx.strokeStyle = '#0d1b2a'; ctx.lineWidth = 1; ctx.stroke();
+    ctx.strokeStyle = '#0d1b2a'; ctx.lineWidth = 0.5; ctx.stroke();
     ctx.save(); ctx.translate(cx,cy); ctx.rotate(start+seg/2);
     ctx.textAlign='right'; ctx.textBaseline='middle'; ctx.fillStyle='#0d1b2a';
-    ctx.font = 'bold ' + (n>11?12:14) + 'px Arial';
-    ctx.fillText(wheelTeams[i], R-12, 0); ctx.restore();
+    ctx.font = 'bold 10px Arial';
+    ctx.fillText(wheelTeams[i], R-8, 0); ctx.restore();
   }
   ctx.beginPath(); ctx.arc(cx,cy,R,0,Math.PI*2); ctx.strokeStyle='#C9A24B'; ctx.lineWidth=4; ctx.stroke();
 }
@@ -134,7 +147,7 @@ function spin(){
   const finalRotation = (Math.PI*2*spins) - targetCenter;
   const startRotation = rotation % (Math.PI*2);
   const totalDelta = finalRotation - startRotation;
-  const duration = 4000, startTime = performance.now();
+  const duration = 4500, startTime = performance.now();
   function anim(now){
     const t = Math.min((now-startTime)/duration,1);
     const ease = 1 - Math.pow(1-t,3);
@@ -143,6 +156,18 @@ function spin(){
     if(t<1) requestAnimationFrame(anim); else finish(next);
   }
   requestAnimationFrame(anim);
+}
+
+function buildTable(){
+  const body = document.getElementById('tableBody');
+  body.innerHTML = '';
+  PLAYER_ORDER.forEach((p,i) => {
+    const tr = document.createElement('tr');
+    if(p === player) tr.className = 'me';
+    const tag = (p === player) ? '<span class="me-tag">YOU</span>' : '';
+    tr.innerHTML = '<td class="player"><span class="dot" style="background:'+COLORS[i%COLORS.length]+'"></span>'+p+tag+'</td><td class="teams">'+ALLOC[p].join(', ')+'</td>';
+    body.appendChild(tr);
+  });
 }
 
 function finish(team){
@@ -160,6 +185,8 @@ function finish(team){
     const sq = document.getElementById('squad');
     sq.style.display = 'block';
     document.getElementById('squadTeams').innerHTML = myTeams.map(t => '<span class="team">'+t+'</span>').join('');
+    buildTable();
+    document.getElementById('allTable').style.display = 'block';
   }
 }
 </script>
