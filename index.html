@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>World Cup 2026 Sweepstake</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Arial, Helvetica, sans-serif; background: #0d1b2a; color: #fff; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 24px 16px 48px; }
+  h1 { font-size: 26px; font-weight: 700; margin-bottom: 4px; text-align: center; }
+  .sub { color: #9fb0c4; font-size: 14px; margin-bottom: 24px; text-align: center; }
+  .name-screen { background: #16263c; border: 1px solid #2f4663; border-radius: 12px; padding: 28px; max-width: 360px; width: 100%; text-align: center; }
+  .name-screen label { display: block; font-size: 15px; color: #9fb0c4; margin-bottom: 12px; }
+  select { width: 100%; padding: 12px; font-size: 16px; border-radius: 8px; border: 1px solid #2f4663; background: #0d1b2a; color: #fff; font-family: inherit; margin-bottom: 18px; }
+  button.action { background: #C9A24B; color: #0d1b2a; border: none; padding: 13px 26px; font-size: 16px; font-weight: 700; border-radius: 8px; cursor: pointer; font-family: inherit; width: 100%; }
+  button.action:hover { background: #d9b665; }
+  button.action:disabled { background: #5a5a5a; color: #999; cursor: not-allowed; }
+  .stage { display: none; flex-direction: column; align-items: center; }
+  .greeting { font-size: 18px; margin-bottom: 16px; }
+  .greeting b { color: #C9A24B; }
+  .wheel-wrap { position: relative; margin-bottom: 20px; }
+  .pointer { position: absolute; top: 50%; right: -6px; transform: translateY(-50%); width: 0; height: 0; border-top: 20px solid transparent; border-bottom: 20px solid transparent; border-right: 34px solid #C9A24B; filter: drop-shadow(0 2px 3px rgba(0,0,0,0.5)); z-index: 5; }
+  .hub { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 58px; height: 58px; border-radius: 50%; background: #C9A24B; border: 4px solid #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 4; font-size: 13px; font-weight: 700; color: #0d1b2a; user-select: none; }
+  .hub:hover { background: #d9b665; }
+  .banner { background: #16263c; border: 1px solid #2f4663; border-radius: 10px; padding: 14px 20px; margin-bottom: 16px; min-height: 54px; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700; min-width: 280px; text-align: center; }
+  .banner .placeholder { color: #6f8197; font-weight: 400; font-size: 15px; }
+  .squad { display: none; background: #16263c; border: 1px solid #C9A24B; border-radius: 12px; padding: 20px 24px; max-width: 380px; width: 100%; text-align: center; }
+  .squad h2 { font-size: 18px; color: #C9A24B; margin-bottom: 14px; }
+  .squad .team { display: inline-block; background: #0d1b2a; border: 1px solid #2f4663; border-radius: 8px; padding: 8px 14px; margin: 5px; font-size: 15px; font-weight: 700; }
+  .controls { display: flex; gap: 10px; margin-bottom: 16px; }
+  button.ghost { background: transparent; color: #9fb0c4; border: 1px solid #2f4663; padding: 11px 18px; font-size: 14px; border-radius: 8px; cursor: pointer; font-family: inherit; }
+  button.ghost:hover { border-color: #C9A24B; color: #fff; }
+</style>
+</head>
+<body>
+  <h1>&#127942; World Cup 2026 Sweepstake</h1>
+  <p class="sub">Enter your name, then spin to reveal your teams.</p>
+
+  <div class="name-screen" id="nameScreen">
+    <label for="nameSelect">Who are you?</label>
+    <select id="nameSelect"><option value="">— select your name —</option></select>
+    <button class="action" id="startBtn" disabled>Start spinning</button>
+  </div>
+
+  <div class="stage" id="stage">
+    <div class="greeting">Good luck, <b id="playerName"></b>! You have <span id="teamCount"></span> teams to draw.</div>
+    <div class="wheel-wrap">
+      <canvas id="wheelCanvas" width="420" height="420"></canvas>
+      <div class="pointer"></div>
+      <div class="hub" id="hub">SPIN</div>
+    </div>
+    <div class="banner" id="banner"><span class="placeholder">Press SPIN to draw your first team…</span></div>
+    <div class="controls">
+      <button class="action" id="spinBtn" style="width:auto;">Spin</button>
+      <button class="ghost" id="backBtn">Change name</button>
+    </div>
+    <div class="squad" id="squad">
+      <h2>&#127881; Your squad</h2>
+      <div id="squadTeams"></div>
+    </div>
+  </div>
+
+<script>
+const ALLOC = {"Ed": ["Brazil", "Cameroon", "Egypt", "Panama"], "Mitch": ["Belgium", "Croatia", "Paraguay", "Ukraine"], "Tim": ["Italy", "Morocco", "Saudi Arabia", "Turkey"], "Will": ["Nigeria", "Portugal", "Spain", "USA"], "Adnan": ["Colombia", "Ecuador", "Peru", "South Africa", "Switzerland"], "Aidan": ["Algeria", "Canada", "Ghana", "Uruguay"], "Rishi": ["Germany", "Mexico", "Qatar", "South Korea"], "Luciano": ["Argentina", "Jamaica", "Netherlands", "Serbia", "Sweden"], "Polly": ["Australia", "Austria", "Denmark", "Norway", "Poland"], "Jemima": ["Costa Rica", "England", "Japan", "Senegal", "Tunisia"], "Dylan": ["France", "Iran", "Ivory Coast", "New Zealand"]};
+const ALL_TEAMS = ['Argentina','France','Spain','England','Brazil','Portugal','Netherlands','Germany','Belgium','Italy','Croatia','Uruguay','Colombia','Morocco','Japan','USA','Mexico','Canada','Senegal','Switzerland','Denmark','Austria','Ecuador','South Korea','Australia','Serbia','Poland','Ukraine','Nigeria','Egypt','Ghana','Ivory Coast','Cameroon','Tunisia','Algeria','Iran','Saudi Arabia','Qatar','Costa Rica','Panama','Jamaica','Paraguay','Peru','Norway','Sweden','Turkey','New Zealand','South Africa'];
+const COLORS = ['#C9A24B','#1D9E75','#D85A30','#378ADD','#D4537E','#7F77DD','#639922','#BA7517','#E24B4A','#0F6E56','#993C1D'];
+
+const sel = document.getElementById('nameSelect');
+Object.keys(ALLOC).forEach(p => { const o = document.createElement('option'); o.value = p; o.textContent = p; sel.appendChild(o); });
+
+const canvas = document.getElementById('wheelCanvas');
+const ctx = canvas.getContext('2d');
+const cx = 210, cy = 210, R = 200;
+
+let player = '', myTeams = [], wheelTeams = [], drawn = [], rotation = 0, spinning = false;
+
+sel.addEventListener('change', () => { document.getElementById('startBtn').disabled = !sel.value; });
+document.getElementById('startBtn').addEventListener('click', startGame);
+document.getElementById('backBtn').addEventListener('click', () => { document.getElementById('stage').style.display='none'; document.getElementById('nameScreen').style.display='block'; });
+document.getElementById('spinBtn').addEventListener('click', spin);
+document.getElementById('hub').addEventListener('click', spin);
+
+function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+
+function startGame(){
+  player = sel.value;
+  myTeams = ALLOC[player].slice();
+  drawn = [];
+  rotation = 0;
+  // wheel shows the player's teams plus decoy teams for drama (cap ~14 segments)
+  const decoys = shuffle(ALL_TEAMS.filter(t => !myTeams.includes(t))).slice(0, Math.max(0, 12 - myTeams.length));
+  wheelTeams = shuffle(myTeams.concat(decoys));
+  document.getElementById('playerName').textContent = player;
+  document.getElementById('teamCount').textContent = myTeams.length;
+  document.getElementById('nameScreen').style.display = 'none';
+  document.getElementById('stage').style.display = 'flex';
+  document.getElementById('squad').style.display = 'none';
+  document.getElementById('squadTeams').innerHTML = '';
+  document.getElementById('banner').innerHTML = '<span class="placeholder">Press SPIN to draw your first team…</span>';
+  document.getElementById('spinBtn').disabled = false;
+  drawWheel();
+}
+
+function drawWheel(){
+  ctx.clearRect(0,0,420,420);
+  const n = wheelTeams.length;
+  if(n===0){ ctx.beginPath(); ctx.arc(cx,cy,R,0,Math.PI*2); ctx.fillStyle='#16263c'; ctx.fill();
+    ctx.fillStyle='#C9A24B'; ctx.font='bold 20px Arial'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('All done!', cx, cy); return; }
+  const seg = (Math.PI*2)/n;
+  for(let i=0;i<n;i++){
+    const start = rotation + i*seg, end = start+seg;
+    ctx.beginPath(); ctx.moveTo(cx,cy); ctx.arc(cx,cy,R,start,end); ctx.closePath();
+    ctx.fillStyle = COLORS[i % COLORS.length]; ctx.fill();
+    ctx.strokeStyle = '#0d1b2a'; ctx.lineWidth = 1; ctx.stroke();
+    ctx.save(); ctx.translate(cx,cy); ctx.rotate(start+seg/2);
+    ctx.textAlign='right'; ctx.textBaseline='middle'; ctx.fillStyle='#0d1b2a';
+    ctx.font = 'bold ' + (n>11?12:14) + 'px Arial';
+    ctx.fillText(wheelTeams[i], R-12, 0); ctx.restore();
+  }
+  ctx.beginPath(); ctx.arc(cx,cy,R,0,Math.PI*2); ctx.strokeStyle='#C9A24B'; ctx.lineWidth=4; ctx.stroke();
+}
+
+function spin(){
+  if(spinning) return;
+  const next = myTeams.find(t => !drawn.includes(t));
+  if(!next){ return; }
+  spinning = true;
+  document.getElementById('spinBtn').disabled = true;
+  const n = wheelTeams.length;
+  const seg = (Math.PI*2)/n;
+  const winIdx = wheelTeams.indexOf(next);
+  const spins = 5 + Math.floor(Math.random()*3);
+  const targetCenter = (winIdx+0.5)*seg;
+  const finalRotation = (Math.PI*2*spins) - targetCenter;
+  const startRotation = rotation % (Math.PI*2);
+  const totalDelta = finalRotation - startRotation;
+  const duration = 4000, startTime = performance.now();
+  function anim(now){
+    const t = Math.min((now-startTime)/duration,1);
+    const ease = 1 - Math.pow(1-t,3);
+    rotation = startRotation + totalDelta*ease;
+    drawWheel();
+    if(t<1) requestAnimationFrame(anim); else finish(next);
+  }
+  requestAnimationFrame(anim);
+}
+
+function finish(team){
+  drawn.push(team);
+  spinning = false;
+  document.getElementById('banner').innerHTML = '&#9917; You got <span style="color:#C9A24B">&nbsp;'+team+'</span>!';
+  const remaining = myTeams.filter(t => !drawn.includes(t));
+  if(remaining.length>0){
+    document.getElementById('spinBtn').disabled = false;
+    document.getElementById('spinBtn').textContent = 'Spin again ('+remaining.length+' left)';
+  } else {
+    document.getElementById('spinBtn').disabled = true;
+    document.getElementById('spinBtn').textContent = 'Done';
+    document.getElementById('banner').innerHTML = '&#127881; That is your full squad!';
+    const sq = document.getElementById('squad');
+    sq.style.display = 'block';
+    document.getElementById('squadTeams').innerHTML = myTeams.map(t => '<span class="team">'+t+'</span>').join('');
+  }
+}
+</script>
+</body>
+</html>
